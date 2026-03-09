@@ -1,41 +1,7 @@
-import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:purchase_order_app/services/po_api_service.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
-import 'dart:io';
-import 'package:flutter/material.dart';
-import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
-
-// class PoPdfScreen extends StatelessWidget {
-//   final String poNumber;
-//   final File file;
-//
-//   const PoPdfScreen({super.key, required this.file, required this.poNumber});
-//
-//   // Same credentials used for API
-//   static const String username = "MSBCON_CO";
-//   static const String password = "Mindsharebio@2025";
-//
-//   String get basicAuth {
-//     final creds = base64Encode(utf8.encode('$username:$password'));
-//     return 'Basic $creds';
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//
-//     // Example SAP PDF endpoint (adjust if needed)
-//     final pdfUrl =
-//         "https://192.168.10.33:44300/sap/opu/odata/sap/ZPO_REL_TEST_ODATA_SRV/zpo_relSet('$poNumber')/\$value?sap-client=110";
-//
-//     return Scaffold(
-//       appBar: AppBar(
-//         title: Text("PO $poNumber"),
-//       ),
-//       body: SfPdfViewer.file(file),
-//     );
-//   }
-// }
 
 class PoPdfScreen extends StatelessWidget {
   final File file;
@@ -53,7 +19,122 @@ class PoPdfScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text("PO $poNumber"),
       ),
-      body: SfPdfViewer.file(file),
+
+      body: Stack(
+        children: [
+          // ✅ PDF Viewer
+          SfPdfViewer.file(file),
+
+          // ✅ Floating Buttons (Bottom)
+          Positioned(
+            bottom: 20,
+            left: 16,
+            right: 16,
+            child: Row(
+              children: [
+                // CLOSE
+                Expanded(
+                  child: FloatingActionButton.extended(
+                    heroTag: "close",
+                    backgroundColor: Colors.grey,
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    label: const Text("Close"),
+                    icon: const Icon(Icons.close),
+                  ),
+                ),
+
+                const SizedBox(width: 10),
+
+                // REJECT
+                Expanded(
+                  child: FloatingActionButton.extended(
+                    heroTag: "reject",
+                    backgroundColor: Colors.red,
+                    onPressed: () async {
+                      try {
+                        final service = PoApiService();
+
+                        final csrf = await service.getCsrfToken();
+
+                        final payload = {
+                          "Purchase_Order": poNumber,
+                          "Rel_ind": "R",
+                          "Rel_status": "RJ",
+                          "Action": "reject"
+                        };
+
+                        await service.updatePoRecord(
+                          poNumber: poNumber,
+                          data: payload,
+                          csrfToken: csrf['token']!,
+                          cookie: csrf['cookie']!,
+                        );
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text("PO Rejected")),
+                        );
+
+                        Navigator.pop(context);
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text("Rejection failed: $e")),
+                        );
+                      }
+                    },
+                    label: const Text("Reject"),
+                    icon: const Icon(Icons.thumb_down),
+                  ),
+                ),
+
+                const SizedBox(width: 10),
+
+                // APPROVE
+                Expanded(
+                  child: FloatingActionButton.extended(
+                    heroTag: "approve",
+                    backgroundColor: Colors.green,
+                    onPressed: () async {
+                      try {
+                        final service = PoApiService();
+
+                        final csrf = await service.getCsrfToken();
+
+                        final payload = {
+                          "Purchase_Order": poNumber,
+                          "Rel_ind": "G",
+                          "Rel_status": "A1",
+                          "Action": "approved"
+                        };
+
+                        await service.updatePoRecord(
+                          poNumber: poNumber,
+                          data: payload,
+                          csrfToken: csrf['token']!,
+                          cookie: csrf['cookie']!,
+                        );
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text("PO Approved Successfully")),
+                        );
+
+                        Navigator.pop(context); // close PDF
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text("Approval failed: $e")),
+                        );
+                      }
+                    },
+                    label: const Text("Approve"),
+                    icon: const Icon(Icons.thumb_up),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

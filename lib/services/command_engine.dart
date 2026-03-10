@@ -19,6 +19,9 @@ class CommandEngine {
   Function(int amount)? onAmountGreaterThan;
   Function()? onResetFilter;
   //end new changes
+  // 🔹 Analytics command
+  Function(int index)? onAnalyticsByIndex;
+  Function(String last4)? onAnalyticsByLast4;
 
   void process(String text) {
     final cmd = normalize(text);
@@ -52,6 +55,24 @@ class CommandEngine {
     if (cmd.contains("close")) {
       onClose?.call();
       return;
+    }
+    /// 📊 ANALYTICS COMMAND
+    if (cmd.contains("analytics")) {
+
+      // analytics 4667
+      final match4 = RegExp(r'\b\d{4}\b').firstMatch(cmd);
+      if (match4 != null) {
+        onAnalyticsByLast4?.call(match4.group(0)!);
+        return;
+      }
+
+      // analytics 1
+      final matchIndex = RegExp(r'\b\d+\b').firstMatch(cmd);
+      if (matchIndex != null) {
+        final index = int.parse(matchIndex.group(0)!) - 1;
+        onAnalyticsByIndex?.call(index);
+        return;
+      }
     }
     // 🔍 SEARCH COMMAND
     final searchMatch = RegExp(r'search (po|purchase order)? ?(.+)').firstMatch(cmd);
@@ -133,6 +154,9 @@ class CommandEngine {
       "shop yo":"show po",
       "shop your":"show po",
       "so pure":"show po",
+      "analytic": "analytics",
+      "analysis": "analytics",
+      "analytics screen": "analytics",
     };
     // Fix common STT mistakes
     // 🔊 Handle common STT mistakes for "show po"

@@ -146,6 +146,10 @@ class PoController {
   Function(int amount)? onAmountGreaterThanUI;
   VoidCallback? onResetFilterUI;
 
+  // 📊 Analytics callbacks
+  Function(int index)? onAnalyticsByIndexUI;
+  Function(String last4)? onAnalyticsByLast4UI;
+
 
   Future<void> init() async {
     await voice.init();
@@ -179,8 +183,23 @@ class PoController {
     engine.onOpenLatest = () => onOpenLatestUI?.call();
     engine.onNext = () => onNextUI?.call();
     engine.onPrevious = () => onPreviousUI?.call();
-    engine.onApprove = () => onApproveUI?.call();
-    engine.onReject = () => onRejectUI?.call();
+    // engine.onApprove = () => onApproveUI?.call();
+    // engine.onReject = () => onRejectUI?.call();
+    engine.onApprove = () {
+      if (pdfOpen) {
+        onApproveUI?.call();
+      } else {
+        speak("Please open a purchase order first");
+      }
+    };
+
+    engine.onReject = () {
+      if (pdfOpen) {
+        onRejectUI?.call();
+      } else {
+        speak("Please open a purchase order first");
+      }
+    };
     engine.onClose = () => onCloseUI?.call();
 
     engine.onSearch = (text) {
@@ -200,6 +219,14 @@ class PoController {
     };
     engine.onResetFilter = () {
       onResetFilterUI?.call();
+    };
+
+    engine.onAnalyticsByIndex = (index) {
+      onAnalyticsByIndexUI?.call(index);
+    };
+
+    engine.onAnalyticsByLast4 = (last4) {
+      onAnalyticsByLast4UI?.call(last4);
     };
 
   }

@@ -31,6 +31,7 @@ class _POListPageState extends State<POListPage> {
   bool isListening = false;
   //for express po
   List expressPOs = [];
+  bool isSpeaking = false;
 
   void loadExpressPOs() async {
 
@@ -249,6 +250,10 @@ class _POListPageState extends State<POListPage> {
     openPoByIndex(currentIndex - 1);
     controller.speak("Opening previous purchase order");
   }
+  String speakDigits(String number) {
+    return number.split('').join(' ');
+  }
+
 
   // void approveCurrentPo() {
   //   if (currentIndex < 0) return;
@@ -573,7 +578,23 @@ class _POListPageState extends State<POListPage> {
           ),
         );
 
-        controller.speak("Purchase order ${index + 1} opened");
+        final poNumber = po['Purchase_Order'].toString(); // get last 4 digits
+        final last4 = poNumber.substring(poNumber.length - 4);
+        final speechDigits = speakDigits(last4);
+
+        final vendor = po['Name1'];
+        final amount = po['Total_amount'];
+        final currency = po['Currency_Key'];
+        final date = formatDate(po['Date'] ?? "");
+
+        final speech =
+            "Purchase order ending with $speechDigits. "
+            "Date $date. "
+            "Vendor $vendor. "
+            "Amount $amount $currency.";
+
+        controller.speak(speech);
+        // controller.speak("Purchase order ${index + 1} opened");
       },
       // child: Container(
       //   margin: const EdgeInsets.all(10),
@@ -746,6 +767,226 @@ class _POListPageState extends State<POListPage> {
                                 ),
                               ),
                             ),
+                          // // 🔊 Speak PO Details Icon
+                          // GestureDetector(
+                          //   onTap: () {
+                          //     if (isSpeaking) {
+                          //       controller.stopSpeaking();   // 🔴 stop speech
+                          //       setState(() {
+                          //         isSpeaking = false;
+                          //       });
+                          //       return;
+                          //     }
+                          //
+                          //     final poNumber = po['Purchase_Order'].toString(); // get last 4 digits
+                          //     final last4 = poNumber.substring(poNumber.length - 4);
+                          //     final speechDigits = speakDigits(last4);
+                          //
+                          //     final vendor = po['Name1'];
+                          //     final amount = po['Total_amount'];
+                          //     final currency = po['Currency_Key'];
+                          //     final date = formatDate(po['Date'] ?? "");
+                          //
+                          //     final speech =
+                          //         "Purchase order ending with $speechDigits. "
+                          //         "Date $date. "
+                          //         "Vendor $vendor. "
+                          //         "Amount $amount $currency.";
+                          //
+                          //     controller.speak(speech);
+                          //     setState(() {
+                          //       isSpeaking = true;
+                          //     });
+                          //
+                          //   },
+                          //   child: Container(
+                          //     margin: const EdgeInsets.only(right: 8),
+                          //     padding: const EdgeInsets.all(6),
+                          //     decoration: BoxDecoration(
+                          //       color: Colors.green.shade50,
+                          //       shape: BoxShape.circle,
+                          //     ),
+                          //     child: const Icon(
+                          //       Icons.volume_up,
+                          //       size: 18,
+                          //       color: Colors.green,
+                          //     ),
+                          //   ),
+                          // ),
+                          //
+                          // // 💬 Chat Icon
+                          // GestureDetector(
+                          //   onTap: () {
+                          //     Navigator.push(
+                          //       context,
+                          //       MaterialPageRoute(
+                          //         builder: (_) => PoChatScreen(
+                          //           poNumber: po['Purchase_Order'],
+                          //           userId: po['Created_By'] ?? "USER", // your logged user
+                          //         ),
+                          //       ),
+                          //     );
+                          //   },
+                          //   child: Container(
+                          //     margin: const EdgeInsets.only(right: 8),
+                          //     padding: const EdgeInsets.all(6),
+                          //     decoration: BoxDecoration(
+                          //       color: Colors.blue.shade50,
+                          //       shape: BoxShape.circle,
+                          //     ),
+                          //     child: const Icon(
+                          //       Icons.chat_bubble_outline,
+                          //       size: 18,
+                          //       color: Colors.blue,
+                          //     ),
+                          //   ),
+                          // ),
+                          // // 🚨 Delay Icon
+                          // GestureDetector(
+                          //   onTap: () {
+                          //     Navigator.push(
+                          //       context,
+                          //       MaterialPageRoute(
+                          //         builder: (_) => PoDelayScreen(
+                          //           poNumber: po['Purchase_Order'],
+                          //         ),
+                          //       ),
+                          //     );
+                          //   },
+                          //   child: Container(
+                          //     padding: const EdgeInsets.all(6),
+                          //     decoration: BoxDecoration(
+                          //       color: Colors.red.shade50,
+                          //       shape: BoxShape.circle,
+                          //     ),
+                          //     child: const Icon(
+                          //       Icons.warning_amber_outlined,
+                          //       size: 18,
+                          //       color: Colors.red,
+                          //     ),
+                          //   ),
+                          // ),
+                          // //get rejection icon
+                          // GestureDetector(
+                          //   onTap: () {
+                          //
+                          //     Navigator.push(
+                          //       context,
+                          //       MaterialPageRoute(
+                          //         builder: (_) => RejectionScreen(
+                          //           poNumber: po['Purchase_Order'],
+                          //         ),
+                          //       ),
+                          //     );
+                          //
+                          //   },
+                          //   child: Container(
+                          //     margin: const EdgeInsets.only(right: 8),
+                          //     padding: const EdgeInsets.all(6),
+                          //
+                          //     decoration: BoxDecoration(
+                          //       color: Colors.red.shade50,
+                          //       shape: BoxShape.circle,
+                          //     ),
+                          //
+                          //     child: const Icon(
+                          //       Icons.cancel_outlined,
+                          //       size: 18,
+                          //       color: Colors.red,
+                          //     ),
+                          //   ),
+                          // ),
+                          // //get Analytcs icon
+                          // GestureDetector(
+                          //   onTap: () {
+                          //     Navigator.push(
+                          //       context,
+                          //       MaterialPageRoute(
+                          //         builder: (_) => AnalyticsScreen(
+                          //           poNumber: po['Purchase_Order'],
+                          //         ),
+                          //       ),
+                          //     );
+                          //   },
+                          //   child: Container(
+                          //     margin: const EdgeInsets.only(right: 8),
+                          //     padding: const EdgeInsets.all(6),
+                          //     decoration: BoxDecoration(
+                          //       color: Colors.purple.shade50,
+                          //       shape: BoxShape.circle,
+                          //     ),
+                          //     child: const Icon(Icons.analytics, size: 18, color: Colors.purple),
+                          //   ),
+                          // ),
+
+                          Text(formatDate(po['Date'] ?? "")),
+                        ],
+                      ),
+                      Text("VENDOR: ${po['Name1']}"),
+                      Text("AMOUNT: ${po['Total_amount']} ${po['Currency_Key']}"),
+                      Text("Type: ${po['Purchasing_Doc_Type']}"),
+                      Text("Purchase Grp: ${po['Purch_doc_desc']}"),
+                      Text("PO Created By: ${po['POCreatedBy']}"),
+                      Text("PR Created By: ${po['PRCreatedBy']}"),
+                      // Row(
+                      //   children: [
+                      //     const Text(""),
+                      //     buildStatusDots(po['Rel_status'] ?? ""),
+                      //   ],
+                      // ),
+                      Row(
+                        children: [
+
+                      // Status dots
+                      buildStatusDots(po['Rel_status'] ?? ""),
+                          const SizedBox(width: 14),
+
+                          // 🔊 Speak PO Details Icon
+                          GestureDetector(
+                            onTap: () {
+                              if (isSpeaking) {
+                                controller.stopSpeaking();   // 🔴 stop speech
+                                setState(() {
+                                  isSpeaking = false;
+                                });
+                                return;
+                              }
+
+                              final poNumber = po['Purchase_Order'].toString(); // get last 4 digits
+                              final last4 = poNumber.substring(poNumber.length - 4);
+                              final speechDigits = speakDigits(last4);
+
+                              final vendor = po['Name1'];
+                              final amount = po['Total_amount'];
+                              final currency = po['Currency_Key'];
+                              final date = formatDate(po['Date'] ?? "");
+
+                              final speech =
+                                  "Purchase order ending with $speechDigits. "
+                                  "Date $date. "
+                                  "Vendor $vendor. "
+                                  "Amount $amount $currency.";
+
+                              controller.speak(speech);
+                              setState(() {
+                                isSpeaking = true;
+                              });
+
+                            },
+                            child: Container(
+                              margin: const EdgeInsets.only(right: 8),
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: Colors.green.shade50,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.volume_up,
+                                size: 18,
+                                color: Colors.green,
+                              ),
+                            ),
+                          ),
 
                           // 💬 Chat Icon
                           GestureDetector(
@@ -793,7 +1034,7 @@ class _POListPageState extends State<POListPage> {
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
-                                Icons.warning_amber_outlined,
+                                Icons.pending_actions,
                                 size: 18,
                                 color: Colors.red,
                               ),
@@ -852,21 +1093,8 @@ class _POListPageState extends State<POListPage> {
                             ),
                           ),
 
-                          Text(formatDate(po['Date'] ?? "")),
                         ],
-                      ),
-                      Text("VENDOR: ${po['Name1']}"),
-                      Text("AMOUNT: ${po['Total_amount']} ${po['Currency_Key']}"),
-                      Text("Type: ${po['Purchasing_Doc_Type']}"),
-                      Text("Purchase Grp: ${po['Purch_doc_desc']}"),
-                      Text("PO Created By: ${po['POCreatedBy']}"),
-                      Text("PR Created By: ${po['PRCreatedBy']}"),
-                      Row(
-                        children: [
-                          const Text(""),
-                          buildStatusDots(po['Rel_status'] ?? ""),
-                        ],
-                      ),
+                      )
                     ],
                   ),
                 ),

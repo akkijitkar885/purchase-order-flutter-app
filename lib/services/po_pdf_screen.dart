@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:purchase_order_app/services/po_api_service.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
+import '../controllers/po_controller.dart';
+final PoController controller = PoController();
 class PoPdfScreen extends StatelessWidget {
   final File file;
   final String poNumber;
+
 
   const PoPdfScreen({
     super.key,
@@ -16,8 +19,41 @@ class PoPdfScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // appBar: AppBar(
+      //   title: Text("PO $poNumber"),
+      //   actions: [
+      //     IconButton(
+      //       icon: const Icon(Icons.volume_mute),
+      //       onPressed: () {
+      //         controller.stopSpeaking();
+      //       },
+      //     )
+      //   ],
+      // ),
       appBar: AppBar(
         title: Text("PO $poNumber"),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: GestureDetector(
+              onTap: () {
+                controller.stopSpeaking();
+              },
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.volume_off,
+                  size: 20,
+                  color: Colors.red,
+                ),
+              ),
+            ),
+          )
+        ],
       ),
 
       body: Stack(
@@ -33,11 +69,23 @@ class PoPdfScreen extends StatelessWidget {
             child: Row(
               children: [
                 // CLOSE
+                // Expanded(
+                //   child: FloatingActionButton.extended(
+                //     heroTag: "close",
+                //     backgroundColor: Colors.grey,
+                //     onPressed: () {
+                //       Navigator.pop(context);
+                //     },
+                //     label: const Text("Close"),
+                //     icon: const Icon(Icons.close),
+                //   ),
+                // ),
                 Expanded(
                   child: FloatingActionButton.extended(
                     heroTag: "close",
                     backgroundColor: Colors.grey,
                     onPressed: () {
+                      controller.speak("Purchase order closed");
                       Navigator.pop(context);
                     },
                     label: const Text("Close"),
@@ -71,6 +119,9 @@ class PoPdfScreen extends StatelessWidget {
                           csrfToken: csrf['token']!,
                           cookie: csrf['cookie']!,
                         );
+
+                        // 🔊 Speak after rejection
+                        controller.speak("Purchase order rejected");
 
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text("PO Rejected")),
@@ -114,6 +165,9 @@ class PoPdfScreen extends StatelessWidget {
                           csrfToken: csrf['token']!,
                           cookie: csrf['cookie']!,
                         );
+
+                        // 🔊 Speak after rejection
+                        controller.speak("Purchase order Approved Successfully");
 
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text("PO Approved Successfully")),

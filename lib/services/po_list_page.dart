@@ -11,6 +11,8 @@ import '../services/po_api_service.dart';
 import '../widgets/top_header.dart';
 import 'auth_service.dart';
 import 'express_po_service.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../screens/login_page.dart';
 
 class POListPage extends StatefulWidget {
   const POListPage({super.key});
@@ -231,6 +233,28 @@ class _POListPageState extends State<POListPage> {
     );
 
     controller.speak("Purchase order opened");
+  }
+
+//sr-120326
+//   void logout() async {
+//     await AuthService.logout(); // clear token/session if you have
+//
+//     Navigator.pushAndRemoveUntil(
+//       context,
+//       MaterialPageRoute(builder: (_) => const LoginPage()),
+//           (route) => false,
+//     );
+//   }
+
+  //sr-120326
+  void logout() {
+    AuthService.logout();
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginPage()),
+          (route) => false,
+    );
   }
 
   void openLatestPo() {
@@ -507,14 +531,41 @@ class _POListPageState extends State<POListPage> {
             //   },
             // ),
 
+            // buildTopHeader(
+            //   onMicPressed: controller.startMic,
+            //   clarificationCount: clarificationList.length,
+            //   isListening: isListening,
+            //   selectedTab: selectedTab,
+            //   onTabChanged: (index) {
+            //     setState(() => selectedTab = index);
+            //   },
+            //   onHomePressed: () {
+            //     Navigator.pushAndRemoveUntil(
+            //       context,
+            //       MaterialPageRoute(builder: (_) => const DashboardPage()),
+            //           (route) => false,
+            //     );
+            //   },
+            //
+            //   // 👇 ADD THESE
+            //   searchController: searchController,
+            //   onSearchChanged: (value) {
+            //     setState(() {
+            //       searchQuery = value;
+            //     });
+            //   },
+            // ),
+
             buildTopHeader(
               onMicPressed: controller.startMic,
               clarificationCount: clarificationList.length,
               isListening: isListening,
               selectedTab: selectedTab,
+
               onTabChanged: (index) {
                 setState(() => selectedTab = index);
               },
+
               onHomePressed: () {
                 Navigator.pushAndRemoveUntil(
                   context,
@@ -523,8 +574,11 @@ class _POListPageState extends State<POListPage> {
                 );
               },
 
-              // 👇 ADD THESE
+              // ⭐ ADD THIS
+              onLogout: logout,
+
               searchController: searchController,
+
               onSearchChanged: (value) {
                 setState(() {
                   searchQuery = value;
@@ -730,9 +784,14 @@ class _POListPageState extends State<POListPage> {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child:
+                            Text(
                               "PO NO: ${po['Purchase_Order']}",
-                              style: const TextStyle(fontWeight: FontWeight.bold),
+                              style: GoogleFonts.inter(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                                color: Colors.black87,
+                              ),
                             ),
                           ),
                           // ⚡ EXPRESS BUTTON (ADMIN ONLY)
@@ -766,166 +825,69 @@ class _POListPageState extends State<POListPage> {
                               ),
                             ),
                           // // 🔊 Speak PO Details Icon
-                          // GestureDetector(
-                          //   onTap: () {
-                          //     if (isSpeaking) {
-                          //       controller.stopSpeaking();   // 🔴 stop speech
-                          //       setState(() {
-                          //         isSpeaking = false;
-                          //       });
-                          //       return;
-                          //     }
-                          //
-                          //     final poNumber = po['Purchase_Order'].toString(); // get last 4 digits
-                          //     final last4 = poNumber.substring(poNumber.length - 4);
-                          //     final speechDigits = speakDigits(last4);
-                          //
-                          //     final vendor = po['Name1'];
-                          //     final amount = po['Total_amount'];
-                          //     final currency = po['Currency_Key'];
-                          //     final date = formatDate(po['Date'] ?? "");
-                          //
-                          //     final speech =
-                          //         "Purchase order ending with $speechDigits. "
-                          //         "Date $date. "
-                          //         "Vendor $vendor. "
-                          //         "Amount $amount $currency.";
-                          //
-                          //     controller.speak(speech);
-                          //     setState(() {
-                          //       isSpeaking = true;
-                          //     });
-                          //
-                          //   },
-                          //   child: Container(
-                          //     margin: const EdgeInsets.only(right: 8),
-                          //     padding: const EdgeInsets.all(6),
-                          //     decoration: BoxDecoration(
-                          //       color: Colors.green.shade50,
-                          //       shape: BoxShape.circle,
-                          //     ),
-                          //     child: const Icon(
-                          //       Icons.volume_up,
-                          //       size: 18,
-                          //       color: Colors.green,
-                          //     ),
-                          //   ),
-                          // ),
-                          //
-                          // // 💬 Chat Icon
-                          // GestureDetector(
-                          //   onTap: () {
-                          //     Navigator.push(
-                          //       context,
-                          //       MaterialPageRoute(
-                          //         builder: (_) => PoChatScreen(
-                          //           poNumber: po['Purchase_Order'],
-                          //           userId: po['Created_By'] ?? "USER", // your logged user
-                          //         ),
-                          //       ),
-                          //     );
-                          //   },
-                          //   child: Container(
-                          //     margin: const EdgeInsets.only(right: 8),
-                          //     padding: const EdgeInsets.all(6),
-                          //     decoration: BoxDecoration(
-                          //       color: Colors.blue.shade50,
-                          //       shape: BoxShape.circle,
-                          //     ),
-                          //     child: const Icon(
-                          //       Icons.chat_bubble_outline,
-                          //       size: 18,
-                          //       color: Colors.blue,
-                          //     ),
-                          //   ),
-                          // ),
-                          // // 🚨 Delay Icon
-                          // GestureDetector(
-                          //   onTap: () {
-                          //     Navigator.push(
-                          //       context,
-                          //       MaterialPageRoute(
-                          //         builder: (_) => PoDelayScreen(
-                          //           poNumber: po['Purchase_Order'],
-                          //         ),
-                          //       ),
-                          //     );
-                          //   },
-                          //   child: Container(
-                          //     padding: const EdgeInsets.all(6),
-                          //     decoration: BoxDecoration(
-                          //       color: Colors.red.shade50,
-                          //       shape: BoxShape.circle,
-                          //     ),
-                          //     child: const Icon(
-                          //       Icons.warning_amber_outlined,
-                          //       size: 18,
-                          //       color: Colors.red,
-                          //     ),
-                          //   ),
-                          // ),
-                          // //get rejection icon
-                          // GestureDetector(
-                          //   onTap: () {
-                          //
-                          //     Navigator.push(
-                          //       context,
-                          //       MaterialPageRoute(
-                          //         builder: (_) => RejectionScreen(
-                          //           poNumber: po['Purchase_Order'],
-                          //         ),
-                          //       ),
-                          //     );
-                          //
-                          //   },
-                          //   child: Container(
-                          //     margin: const EdgeInsets.only(right: 8),
-                          //     padding: const EdgeInsets.all(6),
-                          //
-                          //     decoration: BoxDecoration(
-                          //       color: Colors.red.shade50,
-                          //       shape: BoxShape.circle,
-                          //     ),
-                          //
-                          //     child: const Icon(
-                          //       Icons.cancel_outlined,
-                          //       size: 18,
-                          //       color: Colors.red,
-                          //     ),
-                          //   ),
-                          // ),
-                          // //get Analytcs icon
-                          // GestureDetector(
-                          //   onTap: () {
-                          //     Navigator.push(
-                          //       context,
-                          //       MaterialPageRoute(
-                          //         builder: (_) => AnalyticsScreen(
-                          //           poNumber: po['Purchase_Order'],
-                          //         ),
-                          //       ),
-                          //     );
-                          //   },
-                          //   child: Container(
-                          //     margin: const EdgeInsets.only(right: 8),
-                          //     padding: const EdgeInsets.all(6),
-                          //     decoration: BoxDecoration(
-                          //       color: Colors.purple.shade50,
-                          //       shape: BoxShape.circle,
-                          //     ),
-                          //     child: const Icon(Icons.analytics, size: 18, color: Colors.purple),
-                          //   ),
-                          // ),
 
-                          Text(formatDate(po['Date'] ?? "")),
+
+                          // Text(formatDate(po['Date'] ?? "")),
+                          Text(
+                            (formatDate(po['Date'] ?? "")),
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.grey[800],
+                            ),
+                          ),
                         ],
                       ),
-                      Text("VENDOR: ${po['Name1']}"),
-                      Text("AMOUNT: ${po['Total_amount']} ${po['Currency_Key']}"),
-                      Text("Type: ${po['Purchasing_Doc_Type']}"),
-                      Text("Purchase Grp: ${po['Purch_doc_desc']}"),
-                      Text("PO Created By: ${po['POCreatedBy']}"),
-                      Text("PR Created By: ${po['PRCreatedBy']}"),
+                      // Text("VENDOR: ${po['Name1']}"),
+                      Text(
+                        "VENDOR: ${po['Name1']}",
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey[800],
+                        ),
+                      ),
+                      // Text("AMOUNT: ${po['Total_amount']} ${po['Currency_Key']}"),
+                      Text(
+                        "AMOUNT: ${po['Total_amount']}  ${po['Currency_Key']}",
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey[800],
+                        )
+                      ),
+                      // Text("Type: ${po['Purchasing_Doc_Type']}"),
+                      Text(
+                          "Type: ${po['Purchasing_Doc_Type']}",
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            color: Colors.grey[800],
+                          )
+                      ),
+                      // Text("Purchase Grp: ${po['Purch_doc_desc']}"),
+                      Text(
+                          "Purchase Grp: ${po['Purch_doc_desc']}",
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            color: Colors.grey[800],
+                          )
+                      ),
+                      // Text("PO Created By: ${po['POCreatedBy']}"),
+                      Text(
+                          "PO Created By: ${po['POCreatedBy']}",
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            color: Colors.grey[800],
+                          )
+                      ),
+                      // Text("PR Created By: ${po['PRCreatedBy']}"),
+                      Text(
+                          "PR Created By: ${po['PRCreatedBy']}",
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            color: Colors.grey[800],
+                          )
+                      ),
                       // Row(
                       //   children: [
                       //     const Text(""),
@@ -1105,16 +1067,16 @@ class _POListPageState extends State<POListPage> {
               top: 4,
               right: 14,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.red,
+                  color: Colors.orange,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: const Text(
                   "⚡ EXPRESS",
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -1122,16 +1084,31 @@ class _POListPageState extends State<POListPage> {
             ),
 
           // ✅ Age chip fixed at bottom-right
+          // Positioned(
+          //   bottom: 16,
+          //   right: 16,
+          //   child: Chip(
+          //     label: Text("$ageDays D"),
+          //     backgroundColor: getAgeColor(ageDays),
+          //     labelStyle: const TextStyle(
+          //       color: Colors.white,
+          //       fontWeight: FontWeight.bold,
+          //     ),
+          //   ),
+          // ),
           Positioned(
-            bottom: 16,
-            right: 16,
+            bottom: 5,
+            right: 10,
             child: Chip(
-              label: Text("$ageDays D"),
-              backgroundColor: getAgeColor(ageDays),
-              labelStyle: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
+              label: Text(
+                "$ageDays D",
+                style: GoogleFonts.inter(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
               ),
+              backgroundColor: getAgeColor(ageDays),
             ),
           ),
         ],

@@ -197,7 +197,7 @@ class FaceEngineService {
   static Future<void> registerAllUsers(List users) async {
 
     // CLEAR ONLY ONCE
-    await FaceVerification.instance.clearAll();
+    // await FaceVerification.instance.clearAll();
 
     for (final user in users) {
       final id = user["Username"];

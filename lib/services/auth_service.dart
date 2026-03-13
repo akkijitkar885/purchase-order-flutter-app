@@ -23,16 +23,37 @@ class AuthService {
   }
 
   // ✅ ADD THIS METHOD (THIS FIXES YOUR ERROR)
+  // static void setLoggedInUser(Map<String, dynamic> userJson) {
+  //   final roleString = userJson['UserRole'] ?? "";
+  //
+  //   UserRole role = UserRole.level1;
+  //
+  //   if (roleString.toLowerCase() == "admin") {
+  //     role = UserRole.admin;
+  //   } else if (roleString.toLowerCase().contains("level1")) {
+  //     role = UserRole.level1;
+  //   } else if (roleString.toLowerCase().contains("level2")) {
+  //     role = UserRole.level2;
+  //   }
+  //
+  //   currentUser = UserModel(
+  //     username: userJson['Username'],
+  //     role: role,
+  //   );
+  // }
+
   static void setLoggedInUser(Map<String, dynamic> userJson) {
-    final roleString = userJson['UserRole'] ?? "";
+    final roleString = (userJson['UserRole'] ?? "").toString().toLowerCase();
 
     UserRole role = UserRole.level1;
 
-    if (roleString.toLowerCase() == "admin") {
+    if (roleString == "admin") {
       role = UserRole.admin;
-    } else if (roleString.toLowerCase().contains("level1")) {
+    }
+    else if (roleString == "l1" || roleString.contains("level1")) {
       role = UserRole.level1;
-    } else if (roleString.toLowerCase().contains("level2")) {
+    }
+    else if (roleString == "l2" || roleString.contains("level2")) {
       role = UserRole.level2;
     }
 
@@ -40,6 +61,8 @@ class AuthService {
       username: userJson['Username'],
       role: role,
     );
+
+    print("✅ Logged user: ${userJson['Username']} role: $role");
   }
 
   static bool isAdmin() => currentUser?.role == UserRole.admin;

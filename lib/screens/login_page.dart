@@ -3,6 +3,7 @@ import '../services/auth_service.dart';
 import '../services/dashboard_page.dart';
 import 'admin_dashboard.dart';
 import 'face_login_page.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -57,8 +58,10 @@ class _LoginPageState extends State<LoginPage>
       body: Stack(
         children: [
 
-          // ✅ Animated Gradient Background
-          AnimatedBuilder(
+          Container(
+            color: Colors.white,
+          ),          // ✅ Animated Gradient Background
+        /*AnimatedBuilder(
             animation: _controller,
             builder: (context, _) {
               return Container(
@@ -74,24 +77,77 @@ class _LoginPageState extends State<LoginPage>
                 ),
               );
             },
-          ),
+          ),*/
 
           // ✅ Login Card
           Center(
             child: Container(
-              width: 350,
-              padding: const EdgeInsets.all(20),
+              width: MediaQuery.of(context).size.width * 0.88,
+              // width: 320,
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.95),
-                borderRadius: BorderRadius.circular(20),
+                color: const Color(0xFFF8F9FA),
+              //  color: const Color(0xFFF8F9FA),
+                borderRadius: BorderRadius.circular(24),
+
+                border: Border.all(
+                  color: Colors.white,
+                  width: 1.5,
+                ),
+
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.15),
+                    blurRadius: 30,
+                    offset: const Offset(0, 15),
+                  ),
+                  BoxShadow(
+                    color: Colors.white.withOpacity(0.8),
+                    blurRadius: 10,
+                    offset: const Offset(-5, -5),
+                  ),
+                ],
               ),
+
+            /* decoration: BoxDecoration(
+                color: Color(0xFFF5F5F5),
+                borderRadius: BorderRadius.circular(20),
+              ),*/
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                  Text(
+                    "Welcome Back",
+                    style: GoogleFonts.pacifico(
+                      fontSize: 28,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+
+                  Text(
+                    "Sign in to continue",
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey.shade700,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),                 /* const Text(
+                    "Welcome Back",
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1,
+                    ),
+                  ),*/
+                  /*const Text(
                     "Login",
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                  ),
+                  ),*/
                   const SizedBox(height: 20),
 
                   buildField(usernameController, "Username", Icons.person),
@@ -103,13 +159,102 @@ class _LoginPageState extends State<LoginPage>
                   if (errorMessage.isNotEmpty)
                     Text(errorMessage, style: const TextStyle(color: Colors.red)),
 
-                  const SizedBox(height: 10),
+                  /*const SizedBox(height: 10),
 
                   ElevatedButton(
                     onPressed: handleLogin,
                     child: const Text("Login"),
+                  ),*/
+                  //my code
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: handleLogin,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1877F2), // Facebook/Instagram blue
+                        elevation: 5,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        "Login",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
                   ),
-                  ElevatedButton.icon(
+
+                  const SizedBox(height: 20),
+
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Divider(
+                          thickness: 1,
+                          color: Colors.grey,
+                        ),
+                      ),
+
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 10),
+                        child: Text(
+                          "OR",
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                      ),
+
+                      const Expanded(
+                        child: Divider(
+                          thickness: 1,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const FaceLoginPage()),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1877F2), // same blue as login
+                        elevation: 5,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: const Icon(
+                        Icons.face,
+                        color: Colors.white,
+                      ),
+                      label: const Text(
+                        "Login with Face",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+               /*   ElevatedButton.icon(
                     onPressed: () {
                       Navigator.push(
                         context,
@@ -118,7 +263,7 @@ class _LoginPageState extends State<LoginPage>
                     },
                     icon: const Icon(Icons.face),
                     label: const Text("Login with Face"),
-                  ),
+                  ),*/
 
                 ],
               ),

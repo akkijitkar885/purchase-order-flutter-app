@@ -13,6 +13,7 @@ class AnalyticsService {
     return {
       "materials": materials,
       "delay": delay,
+
       "rejection": rejection
     };
   }

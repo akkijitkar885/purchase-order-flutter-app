@@ -659,13 +659,11 @@ class _POListPageState extends State<POListPage> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color.fromARGB(255, 255, 241, 239),
-                  Color.fromARGB(255, 255, 242, 240),
-                ],
+
+             color: Colors.white.withOpacity(1), // transparent grey
+              border: Border.all(
+                color: const Color(0xFF7CC6FF), // sky blue border
+                width: 1.5,
               ),
               boxShadow: [
                 BoxShadow(

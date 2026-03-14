@@ -372,7 +372,7 @@ Widget buildTopHeader({
                 height: 45,
                 width: 45,
                 decoration: const BoxDecoration(
-                  color: Colors.orange,
+                  color: Colors.white,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.mic, color: Colors.black),
@@ -435,7 +435,7 @@ Widget buildTopHeader({
 
 Widget buildCircleIcon(IconData icon) {
   return CircleAvatar(
-    backgroundColor: Colors.pink.shade50,
+    backgroundColor: Colors.white,
     child: Icon(icon, color: Colors.black),
   );
 }

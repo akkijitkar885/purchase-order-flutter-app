@@ -1397,8 +1397,8 @@ Widget buildTopHeader(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
       color: isDark
-          ? const Color(0xFF1E1E1E)
-          : const Color(0xFFE3F2FD),
+          ? const Color(0xFF1E1E1E).withOpacity(0.85)
+          : Colors.white.withOpacity(0.85),
       borderRadius: BorderRadius.circular(22),
     ),
     child: Column(

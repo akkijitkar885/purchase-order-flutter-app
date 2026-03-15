@@ -1764,7 +1764,6 @@ class _POListPageState extends State<POListPage> {
           (route) => false,
     );
   }
-
   @override
   Widget build(BuildContext context) {
 
@@ -1781,64 +1780,158 @@ class _POListPageState extends State<POListPage> {
     }).toList();
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
 
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      body: Stack(
+        children: [
 
-      body: SafeArea(
-        child: Column(
-          children: [
+          /// BACKGROUND IMAGE
+          Positioned.fill(
+            child: Image.asset(
+              "assets/images/background.png",
+              fit: BoxFit.cover,
+            ),
+          ),
 
-            buildTopHeader(
-              context,
-              onMicPressed: controller.startMic,
-              clarificationCount: clarificationList.length,
-              isListening: isListening,
-              selectedTab: selectedTab,
+          /// LIGHT OVERLAY
+          Positioned.fill(
+            child: Container(
+              color: Colors.white.withOpacity(0.65),
+            ),
+          ),
 
-              onTabChanged: (index) {
-                setState(() => selectedTab = index);
-              },
+          /// MAIN CONTENT
+          SafeArea(
+            child: Column(
+              children: [
 
-              onHomePressed: () {
-                Navigator.pushAndRemoveUntil(
+                buildTopHeader(
                   context,
-                  MaterialPageRoute(builder: (_) => const DashboardPage()),
-                      (route) => false,
-                );
-              },
+                  onMicPressed: controller.startMic,
+                  clarificationCount: clarificationList.length,
+                  isListening: isListening,
+                  selectedTab: selectedTab,
 
-              onLogout: logout,
+                  onTabChanged: (index) {
+                    setState(() => selectedTab = index);
+                  },
 
-              searchController: searchController,
+                  onHomePressed: () {
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const DashboardPage()),
+                          (route) => false,
+                    );
+                  },
 
-              onSearchChanged: (value) {
-                setState(() {
-                  searchQuery = value;
-                });
-              },
+                  onLogout: logout,
+
+                  searchController: searchController,
+
+                  onSearchChanged: (value) {
+                    setState(() {
+                      searchQuery = value;
+                    });
+                  },
+                ),
+
+                Expanded(
+                  child: loading
+                      ? const Center(child: CircularProgressIndicator())
+                      : ListView.builder(
+                    itemCount: displayList.length,
+                    itemBuilder: (context, index) {
+
+                      final po = displayList[index];
+
+                      return poCard(po, index);
+                    },
+                  ),
+                ),
+
+              ],
             ),
-
-            Expanded(
-
-              child: loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : ListView.builder(
-
-                itemCount: displayList.length,
-
-                itemBuilder: (context, index) {
-
-                  final po = displayList[index];
-
-                  return poCard(po, index);
-                },
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
+  // @override
+  // Widget build(BuildContext context) {
+  //
+  //   final baseList = (selectedTab == 0) ? poList : clarificationList;
+  //
+  //   final displayList = baseList.where((po) {
+  //
+  //     final poNumber = (po['Purchase_Order'] ?? "").toString().toLowerCase();
+  //     final vendor = (po['Name1'] ?? "").toString().toLowerCase();
+  //
+  //     return poNumber.contains(searchQuery.toLowerCase()) ||
+  //         vendor.contains(searchQuery.toLowerCase());
+  //
+  //   }).toList();
+  //
+  //   return Scaffold(
+  //
+  //    backgroundColor: Colors.transparent,
+  //     // backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+  //
+  //     body: SafeArea(
+  //       child: Column(
+  //         children: [
+  //
+  //           buildTopHeader(
+  //             context,
+  //             onMicPressed: controller.startMic,
+  //             clarificationCount: clarificationList.length,
+  //             isListening: isListening,
+  //             selectedTab: selectedTab,
+  //
+  //             onTabChanged: (index) {
+  //               setState(() => selectedTab = index);
+  //             },
+  //
+  //             onHomePressed: () {
+  //               Navigator.pushAndRemoveUntil(
+  //                 context,
+  //                 MaterialPageRoute(builder: (_) => const DashboardPage()),
+  //                     (route) => false,
+  //               );
+  //             },
+  //
+  //             onLogout: logout,
+  //
+  //             searchController: searchController,
+  //
+  //             onSearchChanged: (value) {
+  //               setState(() {
+  //                 searchQuery = value;
+  //               });
+  //             },
+  //           ),
+  //
+  //           Expanded(
+  //
+  //             child: loading
+  //                 ? const Center(child: CircularProgressIndicator())
+  //                 : ListView.builder(
+  //
+  //               itemCount: displayList.length,
+  //
+  //               itemBuilder: (context, index) {
+  //
+  //                 final po = displayList[index];
+  //
+  //                 return poCard(po, index);
+  //               },
+  //             ),
+  //           ),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget poCard(dynamic po, int index) {
 
